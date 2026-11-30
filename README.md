@@ -63,23 +63,28 @@ After running `macos/install.sh`, add this shell function to `~/.zshrc`
 
 ```zsh
 ap() {
-  if [[ "${1:-}" == "--uptime" ]]; then
-    shift
-    ascii-screen-uptime "$@"
-    return $?
-  fi
+  case "${1:-}" in
+    --uptime)
+      shift
+      ascii-screen-uptime "$@"
+      return $?
+      ;;
+    -h|--help)
+      printf 'Usage: ap [from [to]] [ascii-screen options...]\n       ap --uptime [from [to]] [--once|--json|--watch]\n\n'
+      ascii-screen --help
+      return $?
+      ;;
+  esac
   local args=(--play)
-  if (( $# > 2 )); then
-    printf 'Usage: ap [from [to]] | ap --uptime [from [to]] [--once|--json|--watch]\n' >&2
-    return 2
-  fi
-  if (( $# >= 1 )); then
+  if (( $# >= 1 )) && [[ "$1" != -* ]]; then
     args+=(--from "$1")
+    shift
+    if (( $# >= 1 )) && [[ "$1" != -* ]]; then
+      args+=(--to "$1")
+      shift
+    fi
   fi
-  if (( $# == 2 )); then
-    args+=(--to "$2")
-  fi
-  ascii-screen "${args[@]}"
+  ascii-screen "${args[@]}" "$@"
 }
 ```
 
